@@ -1,0 +1,87 @@
+name: truly_suite_hub
+description: "Truly Suite Hub: every conversation on the phone in one list; no account, no SMS or call-log permission."
+# ANDROID ONLY, NEVER FOR iPHONE (the user decided, 2026-12-14): iOS gives
+# no app the phone's texts, calls or other apps' conversations, so the Hub
+# has nothing to show on an iPhone and Apple would reject it. The ios/
+# folder is an unused leftover: do not build it, and do not make iOS work
+# here. apple_build.ps1 refuses this app.
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Everything the Hub is (the user asked, 2026-10-21): the libraries All
+  # In One is to use too, and the shared look.
+  truly_hub:
+    path: ../packages/truly_hub
+  truly_device:
+    path: ../packages/truly_device
+  # Each top contact's colour (ContactColours), set going at start, and the
+  # phone number menu's Text, the Hub's own thread (TrulyDeviceContacts).
+  truly_device_contacts:
+    path: ../packages/truly_device_contacts
+  truly_telephony:
+    path: ../packages/truly_telephony
+  truly_ui:
+    path: ../packages/truly_ui
+  # The Permissions card in settings: what the app uses, allowed or not,
+  # and Android's page for each (the user asked, 2026-10-27).
+  truly_permissions:
+    path: ../packages/truly_permissions
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  # The bar every Truly app shows until dismissed, such as a text a
+  # Truly app sent by itself (the user asked, 2026-10-22).
+  truly_notices:
+    path: ../packages/truly_notices
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  # The launcher icons (branding/truly-suite-icons/make_icons.js draws them).
+  flutter_launcher_icons: ^0.14.4
+  # The store screens' view and folders, phone or tablet (tool/).
+  truly_store_screens:
+    path: ../packages/truly_store_screens
+
+# The Truly Suite icon (the user approved it, 2026-10-22): the hub on its own
+# colour, the Truly yin-yang ring, the Truly t at the bottom left. Drawn by
+# branding/truly-suite-icons/make_icons.js into assets/icon; then run
+# `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  # Whatever shape the launcher cuts: the app's colour under the ring,
+  # the symbol and the t.
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  # The art already sized to the part a launcher shows (make_icons.js):
+  # no second 16% margin round it (the circle reached only 2/3, 2026-11-01).
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
+  # The web app's icons and favicon (trulysuite.com, the user asked, 2026-11-14).
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#F53CEC"
+  ios: true
+  image_path_ios: "assets/icon/app_icon_ios.png"
+  # The App Store rejects icons with transparency.
+  remove_alpha_ios: true
+  # The Windows exe too (windows/runner/resources/app_icon.ico; it kept
+  # the old icon until this was added, 2026-11-02).
+  windows:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    icon_size: 256
+
+flutter:
+  uses-material-design: true

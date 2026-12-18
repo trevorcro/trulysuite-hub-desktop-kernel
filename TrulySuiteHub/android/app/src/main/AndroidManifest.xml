@@ -1,0 +1,112 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- No phone permissions at all (the user asked, 2026-10-27): the own
+         number is truly_sms's now, and tflite_flutter's GPU library (in
+         truly_camera) makes the manifest merger imply READ_PHONE_STATE, so it
+         is taken out as Truly One and the Camera take it out. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" tools:node="remove" />
+    <!-- No internet (the user asked, 2026-10-27): the Hub reads other apps'
+         notifications on the phone and opens those apps, the texting app,
+         the phone app and the browser; it fetches nothing itself. A plugin
+         that asks for the network is overruled here. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- The Hub sends no texts (the user asked, 2026-10-22: "THE HUB NO
+         LONGER SUPPORTS OUTGOING SMS"): it has no truly_sms, so no SMS
+         permission and no SMS role. A text it offers goes through
+         truly_sms_request. -->
+    <!-- No call log either (the user asked, 2026-10-22): READ_CALL_LOG is
+         Play-restricted to the default phone or SMS app, so the Hub has no
+         Phone place (Telephony.readsCallLog off). It has no truly_dialer,
+         where the call log, placing calls and the phone role's parts live
+         (2026-10-26), so there is nothing to take out. -->
+    <!-- Contacts are only read (the user asked, 2026-10-29: "WE CAN LINK
+         CONTACTS IN OUR OWN PRIVATE DATA STORE"): Frequently Contacted is
+         kept in the Hub's own storage; editing or adding a contact opens the
+         phone's Contacts app, which needs no permission. Since 2026-11-01
+         neither truly_device nor truly_hub declares WRITE_CONTACTS (only
+         truly_contacts_write, which the Hub does not have): kept out here
+         as a safety net. -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" tools:node="remove" />
+    <!-- No notifications of its own, no start at boot, no vibrating (the user
+         asked, 2026-10-29): the Hub posts nothing; these came with
+         truly_reminders, whose screens the Hub never shows. Reading other
+         apps' notifications is notification access, not a permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+    <!-- No permissions shared with the other Truly apps (the user asked,
+         2026-10-29: "WE SHOULD NOT SHARE PERMISSIONS"): a Hub signed with
+         another key than theirs could not be installed beside them, as
+         Android refuses a second app declaring the same permission. So the
+         Hub declares and holds none of the four: no notices bar from other
+         apps, no shared sign-in or Frequently Contacted, no call events, and
+         no asking the SMS app to send (the Hub sends nothing anyway). Its
+         own providers keep their names but answer no other app. -->
+    <permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" tools:node="remove" />
+    <application
+        android:label="Truly Suite Hub"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <!-- truly_reminders' boot and alarm receivers: nothing to ring. -->
+        <receiver android:name="org.unifiedhub.truly_reminders.ReminderReceiver" tools:node="remove" />
+        <receiver android:name="org.unifiedhub.truly_reminders.ReminderBootReceiver" tools:node="remove" />
+        <activity android:screenOrientation="portrait"
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- The shared providers answer no other app (2026-10-29): the
+             permissions that guarded them are removed above, so exported
+             any app could declare one itself and read them. This app still
+             uses them itself. -->
+        <provider android:name="org.unifiedhub.truly_device.SharedFrequencyProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_notices.TrulyNoticesProvider" android:exported="false" tools:replace="android:exported" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- The phone's texting app, opened for a number's Text. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="sms"/>
+        </intent>
+    </queries>
+</manifest>
